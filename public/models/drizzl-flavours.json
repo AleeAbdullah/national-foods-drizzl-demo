@@ -1,0 +1,26 @@
+{
+  "peri-peri": {
+    "label": "/textures/drizzl/peri-peri-label.webp",
+    "sleeve": "/textures/drizzl/peri-peri-sleeve.webp",
+    "sauce": "#E86D16",
+    "accent": "#3EC"
+  },
+  "american-hot": {
+    "label": "/textures/drizzl/american-hot-label.webp",
+    "sleeve": "/textures/drizzl/american-hot-sleeve.webp",
+    "sauce": "#DA3510",
+    "accent": "#F53"
+  },
+  "thai-sweet-chilli": {
+    "label": "/textures/drizzl/thai-sweet-chilli-label.webp",
+    "sleeve": "/textures/drizzl/thai-sweet-chilli-sleeve.webp",
+    "sauce": "#A23E21",
+    "accent": "#C68"
+  },
+  "american-bbq": {
+    "label": "/textures/drizzl/american-bbq-label.webp",
+    "sleeve": "/textures/drizzl/american-bbq-sleeve.webp",
+    "sauce": "#52270F",
+    "accent": "#FC3"
+  }
+}
