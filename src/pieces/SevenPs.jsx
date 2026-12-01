@@ -31,6 +31,17 @@ export default function SevenPs() {
   const map = useModel('pakistan-map')
   const board = useModel('billboard')
   const award = useModel('silver-award')
+  const silver = useMemo(() => {
+    const model = award.clone()
+    model.traverse((o) => {
+      if (!o.isMesh) return
+      o.material = o.material.clone()
+      o.material.color.set('#e2e6ec')
+      o.material.metalness = 0.25
+      o.material.roughness = 0.31
+    })
+    return model
+  }, [award])
   const phone = useModel('phone')
   const box = useModel('national-biryani-box')
   const bottle = useModel('drizzl-bottle')
@@ -63,7 +74,7 @@ export default function SevenPs() {
   const slotsOnPans = useMemo(() => ['LeftSlot', 'RightSlot'].map((n) => scale.getObjectByName(n)), [scale])
   const crew = useMemo(() => {
     const rnd = mulberry32(936)
-    return Array.from({ length: 30 }, () => [(rnd() - 0.5) * 0.36, (rnd() - 0.5) * 0.3, rnd() < 0.3])
+    return Array.from({ length: 20 }, () => [(rnd() - 0.5) * 0.21, (rnd() - 0.5) * 0.16, rnd() < 0.3])
   }, [])
 
   useFrame(() => {
@@ -101,8 +112,8 @@ export default function SevenPs() {
     // Place: the map lifts off the turntable for the second Place stop.
     const lift = seg(s, at('p-place-2') - 0.6, at('p-place-2')) * (1 - seg(s, at('p-place-2') + 0.2, at('p-place-2') + 0.6))
     if (mapRef.current) {
-      mapRef.current.position.y = lift * 0.35
-      mapRef.current.scale.setScalar(0.38 + lift * 0.3)
+      mapRef.current.position.y = lift * 0.075
+      mapRef.current.scale.setScalar(0.38 + lift * 0.065)
       layout.provinces.forEach((m, j) => (m.position.y = lift * (0.01 + (j % 3) * 0.008)))
     }
     // Promotion: the billboard cycles through three campaigns.
@@ -153,17 +164,17 @@ export default function SevenPs() {
 
           <group position={at3(3)} ref={(g) => (props.current[3] = g)}>
             <Clone object={board} scale={0.065} position={[-0.05, 0, -0.05]} />
-            <Clone object={award} scale={0.9} position={[0.2, 0, 0.12]} />
+            <primitive object={silver} scale={0.9} position={[0.2, 0, 0.12]} />
           </group>
 
           <group position={at3(4)} ref={(g) => (props.current[4] = g)}>
             {crew.map(([x, z, red], j) => (
-              <mesh key={j} position={[x, 0.05, z]}>
-                <capsuleGeometry args={[0.018, 0.04, 4, 8]} />
+              <mesh key={j} position={[x, 0.04, z + 0.026]}>
+                <capsuleGeometry args={[0.013, 0.037, 4, 8]} />
                 <meshStandardMaterial color={red ? '#e3261b' : '#3fd0a0'} roughness={0.4} />
               </mesh>
             ))}
-            <Label ref={(l) => (tags.current[4] = l)} position={[0, 0.18, 0]} size={0.07}>936</Label>
+            <Label ref={(l) => (tags.current[4] = l)} position={[0, 0.23, 0.055]} size={0.07}>936</Label>
           </group>
 
           <group position={at3(5)} ref={(g) => (props.current[5] = g)}>
@@ -172,13 +183,13 @@ export default function SevenPs() {
 
           <group position={at3(6)} ref={(g) => (props.current[6] = g)}>
             <Clone object={box} scale={1.3} position={[0, 0, -0.06]} />
-            {['Halal', 'BRCGS', 'FSSC 22000', 'ISO'].map((name, j) => (
-              <group key={name} position={[(j - 1.5) * 0.1, 0.02, 0.13]} rotation={[-0.4, 0, 0]}>
+            {['Halal', 'BRCGS', 'FSSC\n22000', 'ISO'].map((name, j) => (
+              <group key={name} position={[(j - 1.5) * 0.125, 0.09 + (j % 2) * 0.052, 0.16]} rotation={[-0.5, 0, 0]}>
                 <mesh rotation={[Math.PI / 2, 0, 0]}>
-                  <cylinderGeometry args={[0.042, 0.042, 0.01, 32]} />
-                  <meshStandardMaterial color="#d8b25a" metalness={0.8} roughness={0.25} />
+                  <cylinderGeometry args={[0.058, 0.058, 0.01, 32]} />
+                  <meshBasicMaterial color="#f5e3b2" toneMapped={false} />
                 </mesh>
-                <Label position={[0, 0, 0.007]} size={0.012} plain color="#33200f">{name}</Label>
+                <Label position={[0, 0, 0.007]} size={0.026} plain textAlign="center" lineHeight={1} color="#33200f">{name}</Label>
               </group>
             ))}
           </group>

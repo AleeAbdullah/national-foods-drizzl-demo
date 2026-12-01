@@ -8,8 +8,7 @@
 
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-html { scrollbar-width: none; }
-html::-webkit-scrollbar { display: none; }
+html { overflow: hidden; }
 body {
   background: var(--bg);
   color: var(--ink);
@@ -31,7 +30,6 @@ body.cut .stage, body.cut .slide { opacity: 0; }
   animation: enter 0.8s ease both 0.12s;
 }
 @keyframes enter { from { opacity: 0; filter: blur(10px); } }
-.slide.fresh { animation-delay: 0.85s; } /* wait for the chapter title card to clear */
 .slide button { pointer-events: auto; }
 
 h1, h2 {
@@ -108,25 +106,6 @@ h2 { font-size: clamp(2.3rem, 4.6vw, 5rem); }
 }
 .num { font-family: var(--display); font-weight: 400; }
 
-/* Chapter title card that flashes when a new chapter begins. */
-.flash {
-  position: fixed;
-  inset: 0;
-  z-index: 4;
-  display: grid;
-  place-content: center;
-  text-align: center;
-  pointer-events: none;
-  animation: flash 1.2s ease both;
-}
-.flash .num { font-size: clamp(3rem, 8vw, 7rem); line-height: 1; opacity: 0.35; }
-.flash .title { font-family: var(--display); font-size: clamp(2.4rem, 6vw, 6rem); line-height: 1; }
-@keyframes flash {
-  0% { opacity: 0; transform: scale(1.06); filter: blur(8px); }
-  18%, 55% { opacity: 1; transform: none; filter: none; }
-  100% { opacity: 0; transform: scale(0.97); filter: blur(6px); }
-}
-
 .progress { position: fixed; z-index: 3; left: clamp(16px, 6vw, 112px); right: clamp(16px, 6vw, 112px); bottom: 18px; display: flex; gap: 4px; }
 .progress span { flex: 1; height: 3px; border-radius: 2px; background: var(--ink); opacity: 0.15; transition: opacity 0.4s; }
 .progress span[data-done='true'] { opacity: 0.4; }
@@ -181,6 +160,5 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   .facts { gap: 1rem 1.4rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .slide, .swap, .flash, .menu { animation: none; }
-  .flash { display: none; }
+  .slide, .swap, .menu { animation: none; }
 }

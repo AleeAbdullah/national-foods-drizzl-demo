@@ -20,7 +20,8 @@ const CENTRE = new THREE.Vector3(1.75, -1.3, -1.4)
 const RADIUS = 1.7
 const spot = (i) => {
   const a = THREE.MathUtils.degToRad(-65 + (130 * i) / (PACKS.length - 1))
-  return [CENTRE.x + Math.sin(a) * RADIUS, CENTRE.y, CENTRE.z + Math.cos(a) * RADIUS * 0.55]
+  return [CENTRE.x + Math.sin(a) * RADIUS + (6 - i) * 0.045, CENTRE.y,
+    CENTRE.z + Math.cos(a) * RADIUS * 0.55 - (i === 0 ? 0.35 : 0)]
 }
 
 export default function Family() {
@@ -61,11 +62,13 @@ export default function Family() {
 
   return (
     <Stage from="brand-1" to="family-2" onFrame={onFrame}>
-      {PACKS.map(([name, tag], i) => (
+      {PACKS.map(([name], i) => (
         <group key={name} position={spot(i)} ref={(g) => (packs.current[i] = g)}>
           <Clone object={models[i]} />
-          {tag && <Label ref={(l) => (tags.current[i] = l)} position={[0, -0.03, 0.04]} size={0.022} fillOpacity={0}>{tag}</Label>}
         </group>
+      ))}
+      {PACKS.map(([name, tag], i) => tag && (
+        <Label key={name} ref={(l) => (tags.current[i] = l)} position={[0.84 + i * 0.7, -1.54 - (i % 2) * 0.19, 0.45]} size={0.112} fillOpacity={0}>{tag}</Label>
       ))}
       <mesh ref={(m) => (band.current = m)} geometry={bandGeo}>
         <meshStandardMaterial color="#ffd27a" emissive="#ff8a3d" emissiveIntensity={1.6} toneMapped={false} />

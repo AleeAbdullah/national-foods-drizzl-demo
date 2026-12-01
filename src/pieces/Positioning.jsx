@@ -1,21 +1,19 @@
 import { useRef } from 'react'
-import { Clone } from '@react-three/drei'
 import { at } from '../content.js'
-import { seg, lerp, useModel, S } from '../timeline.js'
+import { seg } from '../timeline.js'
 import { Stage, Label } from './kit.jsx'
 
 // A perceptual map (our interpretation, as in the report): trust grows to the right, boldness to the back.
-// Drizz'l starts beside National and slides out to its own space: trusted, but bold.
+export const MAP_POSITION = [1.35, -0.75, -1.4]
+export const MAP_ROTATION = [0.5, -0.4, 0]
+export const MAP_SCALE = 0.85
+export const NATIONAL_PILLAR = [0.9, 0.25, 0.9]
+export const DRIZZL_PILLAR = [0.9, 0.45, -1.2]
 export default function Positioning() {
-  const box = useModel('national-biryani-box')
-  const bottle = useModel('drizzl-bottle')
-  const drizzl = useRef()
   const pillars = useRef([])
 
-  const onFrame = (w, s, t) => {
+  const onFrame = (_, s) => {
     const p = at('pos-1')
-    const split = seg(s, p - 0.3, p)
-    drizzl.current.position.set(0.9, 0, lerp(0.6, -1.2, split))
     pillars.current.forEach((g, i) => g && (g.scale.y = Math.max(0.001, seg(s, p - 0.6 + i * 0.1, p - 0.25 + i * 0.1))))
   }
 
@@ -33,8 +31,8 @@ export default function Positioning() {
   )
 
   return (
-    <Stage from="pos-1" position={[1.35, -0.75, -1.4]} onFrame={onFrame}>
-      <group rotation={[0.5, -0.4, 0]} scale={0.85}>
+    <Stage from="pos-1" position={MAP_POSITION} onFrame={onFrame}>
+      <group rotation={MAP_ROTATION} scale={MAP_SCALE}>
         <mesh rotation={[-Math.PI / 2, 0, 0]}>
           <planeGeometry args={[3.4, 3.4]} />
           <meshStandardMaterial color="#f7eedd" roughness={0.8} />
@@ -45,10 +43,8 @@ export default function Positioning() {
         <Label position={[1.9, 0.02, 0]} rotation={[-Math.PI / 2, 0, Math.PI / 2]} size={0.13} plain color="#33200f">Trusted</Label>
         <Label position={[-1.9, 0.02, 0]} rotation={[-Math.PI / 2, 0, Math.PI / 2]} size={0.13} plain color="#33200f">Unfamiliar</Label>
 
-        <group position={[0.9, 0, 0.9]}>
-          <Pillar i={0} h={0.25} colour="#e3261b" label="National">
-            <Clone object={box} scale={S * 0.36} />
-          </Pillar>
+        <group position={[NATIONAL_PILLAR[0], 0, NATIONAL_PILLAR[2]]}>
+          <Pillar i={0} h={NATIONAL_PILLAR[1]} colour="#e3261b" label="National" />
         </group>
         <group position={[0.15, 0, 1.0]}>
           <Pillar i={1} h={0.25} colour="#8a8278" label="Shan">
@@ -58,10 +54,8 @@ export default function Positioning() {
             </mesh>
           </Pillar>
         </group>
-        <group ref={drizzl}>
-          <Pillar i={2} h={0.45} colour="#3fd0a0" label="Drizz'l">
-            <Clone object={bottle} scale={S * 0.36} />
-          </Pillar>
+        <group position={[DRIZZL_PILLAR[0], 0, DRIZZL_PILLAR[2]]}>
+          <Pillar i={2} h={DRIZZL_PILLAR[1]} colour="#3fd0a0" label="Drizz'l" />
         </group>
       </group>
     </Stage>

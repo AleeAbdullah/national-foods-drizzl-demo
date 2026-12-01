@@ -14,10 +14,10 @@ export const S = 15 // products are modelled in real metres; scale them up to sc
 
 // Presence of a set piece shown from stop `first` to stop `last`: eases in on the glide into
 // `first` and out on the glide away from `last`, so it is fully settled on every stop it owns.
-export function presence(s, first, last = first, pad = 0.7) {
+export function presence(s, first, last = first) {
   const a = at(first)
   const b = at(last)
-  return seg(s, a - pad, a) * (1 - seg(s, b, b + pad))
+  return seg(s, a - 1, a) * (1 - seg(s, b, b + 1))
 }
 
 // Keyframes: [stopId or index, offset, [x,y,z], [rx,ry,rz], scale]. Holds ends outside the range.

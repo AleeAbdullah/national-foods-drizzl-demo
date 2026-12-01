@@ -1,43 +1,58 @@
 import { N, STOPS } from './content.js'
 
 // Page scroll is the single source of truth for where the presentation is.
-export const nav = { snap: false }
+export const nav = { snap: false, target: null, finishedAt: -Infinity }
 
 const el = () => document.scrollingElement
 const range = () => Math.max(1, el().scrollHeight - el().clientHeight)
-export const currentStop = () => (el().scrollTop / range()) * (N - 1)
+const currentStop = () => (el().scrollTop / range()) * (N - 1)
 
-let raf
-export function goTo(index) {
+let raf, cut
+function finish() {
+  nav.target = null
+  nav.finishedAt = performance.now()
+}
+
+export function goTo(index, stepping = false) {
   const i = Math.max(0, Math.min(N - 1, Math.round(index)))
+  if (i === nav.target) return
+  const interrupted = nav.target !== null
   cancelAnimationFrame(raf)
+  clearTimeout(cut)
   const here = currentStop()
   const to = (i / (N - 1)) * range()
+  nav.target = i
 
-  // Far jumps cut behind a quick fade instead of sweeping every scene in between.
-  if (Math.abs(i - here) > 2.2) {
+  // Far chapter jumps cut behind a quick fade instead of sweeping every scene in between.
+  if (!stepping && Math.abs(i - here) > 2.2) {
     document.body.classList.add('cut')
-    setTimeout(() => {
+    cut = setTimeout(() => {
       el().scrollTop = to
       nav.snap = true
-      setTimeout(() => document.body.classList.remove('cut'), 160)
+      cut = setTimeout(() => {
+        document.body.classList.remove('cut')
+        finish()
+      }, 160)
     }, 280)
     return
   }
 
+  document.body.classList.remove('cut')
   const from = el().scrollTop
-  const slow = STOPS[i].slow && i > here // the reveal plays slower going forward
+  if (Math.abs(to - from) < 1) return finish()
+  const slow = STOPS[i].slow && i > here
   const dur = (slow ? 3600 : 1500) * Math.min(1.6, Math.max(0.7, Math.abs(i - here)))
   const t0 = performance.now()
   const tick = (now) => {
     const t = Math.min(1, (now - t0) / dur)
-    el().scrollTop = from + (to - from) * (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
+    const eased = slow || interrupted
+      ? 1 - (1 - t) ** 2
+      : t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2
+    el().scrollTop = from + (to - from) * eased
     if (t < 1) raf = requestAnimationFrame(tick)
+    else finish()
   }
   raf = requestAnimationFrame(tick)
 }
 
-export const step = (dir) => {
-  const here = currentStop()
-  goTo(dir > 0 ? Math.floor(here + 0.02) + 1 : Math.ceil(here - 0.02) - 1)
-}
+export const step = (dir) => goTo((nav.target ?? Math.round(currentStop())) + dir, true)

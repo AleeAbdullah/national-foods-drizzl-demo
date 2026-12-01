@@ -35,6 +35,20 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey)
   }, [menu])
 
+  useEffect(() => {
+    let lastWheel = -Infinity
+    const onWheel = (e) => {
+      if (menu) return
+      e.preventDefault()
+      const now = performance.now()
+      const quiet = now - lastWheel >= 200
+      lastWheel = now
+      if (e.deltaY && quiet && nav.target === null && now - nav.finishedAt >= 200) step(Math.sign(e.deltaY))
+    }
+    window.addEventListener('wheel', onWheel, { passive: false })
+    return () => window.removeEventListener('wheel', onWheel)
+  }, [menu])
+
   // Optional ?stop=N to open on a given stop (handy for rehearsing one section).
   useEffect(() => {
     const n = Number(new URLSearchParams(location.search).get('stop'))
@@ -75,12 +89,7 @@ export default function App() {
         <span>{chapter.group ? `${chapter.group}: ${chapter.title}` : chapter.title}</span>
       </header>
 
-      <div className="flash" key={`chapter-${here.chapter}`} aria-hidden="true">
-        <span className="num">{pad(here.chapter + 1)}</span>
-        <span className="title">{chapter.title}</span>
-      </div>
-
-      <main className={`slide ${here.layout ?? ''} ${firstStop(here.chapter) === stop ? 'fresh' : ''}`} key={`stop-${stop}`}>
+      <main className={`slide ${here.layout ?? ''}`} key={`stop-${stop}`}>
         {here.layout === 'flavours' ? (
           <>
             <h2 key={f.key} className="swap">{f.name}</h2>
